@@ -1,0 +1,25 @@
+# Gradle
+.gradle/
+build/
+app/build/
+
+# Local configuration (machine-specific SDK path) -- Android Studio generates
+# this itself on first sync, pointing at wherever your SDK actually lives.
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Keystores (never commit real signing keys)
+*.jks
+*.keystore
+
+# Logs
+*.log
+
+.kotlin/
