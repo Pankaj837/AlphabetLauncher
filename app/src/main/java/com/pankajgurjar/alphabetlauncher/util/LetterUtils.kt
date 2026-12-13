@@ -1,7 +1,7 @@
 package com.pankajgurjar.alphabetlauncher.util
 
 import com.pankajgurjar.alphabetlauncher.data.AppInfo
-import kotlin.math.roundToInt
+import kotlin.math.floor
 
 /**
  * All the touch-position <-> letter and grouping math lives here, deliberately
@@ -14,15 +14,18 @@ object LetterUtils {
     val ALPHABET: List<Char> = ('A'..'Z').toList()
 
     /**
-     * Maps a touch position (px, relative to the top of the bar) to the nearest
-     * letter, given the bar's total height in px. Out-of-range input is clamped
+     * Maps a touch position (px, relative to the top of the bar) to the letter
+     * whose slot contains it, given the bar's total height in px. Out-of-range input is clamped
      * rather than crashing, since a fast drag can easily overshoot the bar.
      */
     fun letterForTouch(touchY: Float, barHeightPx: Float, letters: List<Char> = ALPHABET): Char {
         if (letters.isEmpty()) return 'A'
         if (barHeightPx <= 0f) return letters.first()
         val slot = barHeightPx / letters.size
-        val index = (touchY / slot).roundToInt().coerceIn(0, letters.size - 1)
+        // Letter i occupies [i * slot, (i + 1) * slot) and is drawn at its centre, so the slot index is
+        // floor(touchY / slot). Rounding instead would shift every letter by half a slot (touching the
+        // centre of "A" would select "B").
+        val index = floor(touchY / slot).toInt().coerceIn(0, letters.size - 1)
         return letters[index]
     }
 
