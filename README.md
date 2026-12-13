@@ -1,5 +1,10 @@
 # Alphabet Launcher
 
+[![CI](https://github.com/Pankaj837/AlphabetLauncher/actions/workflows/ci.yml/badge.svg)](https://github.com/Pankaj837/AlphabetLauncher/actions/workflows/ci.yml)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.3-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+
 A minimal Android home screen with a vertical A–Z bar on the right edge. When
 you drag a finger along the bar, the letters bend toward your finger in a
 smooth curve, a bubble shows the current letter, and the screen switches to
@@ -7,6 +12,10 @@ every installed app starting with that letter. Built for the NovaFocus
 Android Developer take-home assignment (Sept 2026).
 
 Tested on a physical Samsung Galaxy F70e 5G.
+
+**Try it without building:** every CI run builds a debug APK. Open the latest run on the
+[Actions page](https://github.com/Pankaj837/AlphabetLauncher/actions/workflows/ci.yml), download the
+`AlphabetLauncher-debug-apk` artifact (requires a GitHub login) and install it on an Android 8.0+ phone.
 
 ## Setup
 
@@ -146,6 +155,20 @@ covered the whole screen and blocked taps.
 
 **Understanding:** I have read through the code, including the animation
 logic in `AlphabetBar.kt`, and can explain and modify it.
+
+## Changes after submission
+
+The submitted version is tagged [`submission`](https://github.com/Pankaj837/AlphabetLauncher/tree/submission).
+Adding CI surfaced three issues, now fixed:
+
+- **Letter selection was half a slot off.** `letterForTouch` rounded `touchY / slot`, but each letter is drawn at the
+  centre of its slot, so touching the lower half of a letter (including its exact centre) selected the next one. It
+  now uses `floor`, and a test checks that touching every letter's centre selects that letter.
+- **One unit test could never pass.** `groupingIsCaseInsensitiveAndSortedWithinAGroup` built an app labelled "gmail"
+  but expected "Gmail".
+- **`./gradlew` failed on macOS and Linux** because the script was committed without its executable bit.
+
+GitHub Actions now runs the unit tests and builds the APK on every push.
 
 ## Known limitations
 
