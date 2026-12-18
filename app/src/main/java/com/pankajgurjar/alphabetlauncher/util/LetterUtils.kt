@@ -1,6 +1,7 @@
 package com.pankajgurjar.alphabetlauncher.util
 
 import com.pankajgurjar.alphabetlauncher.data.AppInfo
+import java.text.Normalizer
 import kotlin.math.floor
 
 /**
@@ -12,6 +13,38 @@ import kotlin.math.floor
 object LetterUtils {
 
     val ALPHABET: List<Char> = ('A'..'Z').toList()
+
+    /** Bucket for apps whose name does not start with a Latin letter (digits, symbols, other scripts). */
+    const val OTHER: Char = '#'
+
+    /** The slots shown on the bar: A-Z, then [OTHER] so every installed app is reachable. */
+    val BAR_LETTERS: List<Char> = ALPHABET + OTHER
+
+    private val COMBINING_MARKS = Regex("\\p{Mn}+")
+
+    /**
+     * The bar slot an app label belongs to. Accents and other compatibility forms are folded first,
+     * so "Évernote" goes under E and a full-width "Ａ" under A; anything that still isn't A-Z
+     * (digits, emoji, CJK, Cyrillic...) goes under [OTHER] instead of disappearing from the bar.
+     */
+    fun indexLetterFor(label: String): Char {
+        val first = label.trim().firstOrNull() ?: return OTHER
+        val folded = Normalizer.normalize(first.toString(), Normalizer.Form.NFKD)
+            .firstOrNull()
+            ?.uppercaseChar()
+            ?: return OTHER
+        return if (folded in 'A'..'Z') folded else OTHER
+    }
+
+    /** Case- and accent-insensitive sort key, so "Évernote" sorts next to "Evernote", not after "Zoom". */
+    fun sortKey(label: String): String =
+        Normalizer.normalize(label.trim(), Normalizer.Form.NFKD)
+            .replace(COMBINING_MARKS, "")
+            .lowercase()
+
+    /** Alphabetical order used everywhere apps are listed; ties broken by the raw label, then the component. */
+    val APP_ORDER: Comparator<AppInfo> =
+        compareBy<AppInfo>({ sortKey(it.label) }, { it.label }, { it.key })
 
     /**
      * Maps a touch position (px, relative to the top of the bar) to the letter
@@ -37,13 +70,12 @@ object LetterUtils {
     }
 
     /**
-     * Groups apps by the upper-cased first letter of their label, each group
-     * sorted A-Z (case-insensitive). A letter with no apps is simply absent
+     * Groups apps by their bar slot ([AppInfo.firstLetter]: A-Z or [OTHER]), each group sorted
+     * alphabetically, ignoring case and accents. A letter with no apps is simply absent
      * from the map -- callers should read it with `map[letter].orEmpty()`.
      */
     fun groupAppsByLetter(apps: List<AppInfo>): Map<Char, List<AppInfo>> =
         apps
-            .filter { it.firstLetter in 'A'..'Z' }
             .groupBy { it.firstLetter }
-            .mapValues { (_, group) -> group.sortedBy { it.label.lowercase() } }
+            .mapValues { (_, group) -> group.sortedWith(APP_ORDER) }
 }

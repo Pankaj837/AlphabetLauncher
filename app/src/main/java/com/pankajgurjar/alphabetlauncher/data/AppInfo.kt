@@ -1,6 +1,7 @@
 package com.pankajgurjar.alphabetlauncher.data
 
 import android.graphics.drawable.Drawable
+import com.pankajgurjar.alphabetlauncher.util.LetterUtils
 
 /**
  * Immutable snapshot of one launchable activity, resolved once from PackageManager
@@ -23,6 +24,6 @@ data class AppInfo(
     /** Unique per launcher entry (flattened component name); used as the list item key. */
     val key: String get() = "$packageName/$activityName"
 
-    val firstLetter: Char
-        get() = label.trim().firstOrNull()?.uppercaseChar() ?: '#'
+    /** The A-Z bar slot this app is listed under (A-Z, or '#'); see [LetterUtils.indexLetterFor]. */
+    val firstLetter: Char = LetterUtils.indexLetterFor(label)
 }

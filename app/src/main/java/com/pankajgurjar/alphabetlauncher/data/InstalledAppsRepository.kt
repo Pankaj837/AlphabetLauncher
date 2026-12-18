@@ -3,6 +3,7 @@ package com.pankajgurjar.alphabetlauncher.data
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import com.pankajgurjar.alphabetlauncher.util.LetterUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -59,7 +60,7 @@ class InstalledAppsRepository(private val context: Context) {
             }
             // One entry per launcher activity: a package with two launcher activities shows both.
             .distinctBy { it.key }
-            .sortedBy { it.label.lowercase() }
+            .sortedWith(LetterUtils.APP_ORDER)
             .toList()
     }
 }

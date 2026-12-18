@@ -72,7 +72,7 @@ fun AlphabetBar(
     onLetterChanged: (Char?) -> Unit,
     onDragActive: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    letters: List<Char> = LetterUtils.ALPHABET,
+    letters: List<Char> = LetterUtils.BAR_LETTERS,
     lettersWithApps: Set<Char> = emptySet(),
 ) {
     val density = LocalDensity.current
