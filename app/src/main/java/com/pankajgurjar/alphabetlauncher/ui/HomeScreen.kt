@@ -48,7 +48,7 @@ fun HomeScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(start = 24.dp, end = 56.dp, top = 64.dp, bottom = 24.dp),
+            .padding(start = 24.dp, end = 56.dp, top = 32.dp, bottom = 24.dp),
     ) {
         Text(text = timeFormat.format(now), style = MaterialTheme.typography.displayLarge)
         Text(

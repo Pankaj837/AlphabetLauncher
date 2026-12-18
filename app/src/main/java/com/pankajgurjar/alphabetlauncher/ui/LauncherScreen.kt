@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,7 +34,9 @@ fun LauncherScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
 
     fun launchApp(app: AppInfo) = startApp(context, app)
 
-    Box(modifier = modifier.fillMaxSize()) {
+    // The window is edge-to-edge (see MainActivity): keep the clock, the lists and especially the
+    // A-Z bar out from under the status bar, navigation bar and display cutout.
+    Box(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
         if (isLoading) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         } else {
@@ -56,7 +59,7 @@ fun LauncherScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
                 onLetterChanged = { selectedLetter = it },
                 onDragActive = { isDragging = it },
                 lettersWithApps = appsByLetter.keys,
-                modifier =  Modifier.align(Alignment.CenterEnd),
+                modifier = Modifier.align(Alignment.CenterEnd),
             )
         }
     }
