@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.pankajgurjar.alphabetlauncher.data.AppInfo
@@ -30,7 +31,8 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
         Box(
             modifier = modifier
                 .size(sizeDp.dp)
-                .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+                .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+                .clearAndSetSemantics {},
             contentAlignment = Alignment.Center,
         ) {
             Text(text = app.label.take(1).uppercase(), style = MaterialTheme.typography.labelSmall)
@@ -43,9 +45,11 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
     val bitmap = remember(icon, sizePx) {
         icon.toBitmap(width = sizePx, height = sizePx).asImageBitmap()
     }
+    // Decorative: every icon sits next to the app's name, so a description would make TalkBack
+    // read the name twice.
     Image(
         bitmap = bitmap,
-        contentDescription = app.label,
+        contentDescription = null,
         modifier = modifier.size(sizeDp.dp),
     )
 }

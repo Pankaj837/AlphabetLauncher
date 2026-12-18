@@ -31,6 +31,10 @@ fun LauncherScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
 
     var isDragging by remember { mutableStateOf(false) }
     var selectedLetter by remember { mutableStateOf<Char?>(null) }
+    // Kept after release so the list can fade out showing its letter. Reading selectedLetter
+    // inside the Crossfade would give null for the outgoing list, which then rendered as a second
+    // home screen and the list vanished instead of fading.
+    var lastLetter by remember { mutableStateOf<Char?>(null) }
 
     fun launchApp(app: AppInfo) = startApp(context, app)
 
@@ -43,7 +47,7 @@ fun LauncherScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
             val showFilteredList = isDragging && selectedLetter != null
 
             Crossfade(targetState = showFilteredList, label = "home_vs_filtered") { showFiltered ->
-                val letter = selectedLetter
+                val letter = lastLetter
                 if (showFiltered && letter != null) {
                     AppListScreen(
                         letter = letter,
@@ -56,7 +60,10 @@ fun LauncherScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
             }
 
             AlphabetBar(
-                onLetterChanged = { selectedLetter = it },
+                onLetterChanged = { letter ->
+                    selectedLetter = letter
+                    if (letter != null) lastLetter = letter
+                },
                 onDragActive = { isDragging = it },
                 lettersWithApps = appsByLetter.keys,
                 modifier = Modifier.align(Alignment.CenterEnd),

@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +32,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -78,6 +80,10 @@ fun AlphabetBar(
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
+    // The gesture coroutine below is only restarted when `letters` changes, so it must read the
+    // latest callbacks rather than the ones captured when it started.
+    val currentOnLetterChanged by rememberUpdatedState(onLetterChanged)
+    val currentOnDragActive by rememberUpdatedState(onDragActive)
 
     var barHeightPx by remember { mutableStateOf(0f) }
     // Driven directly (no animation) so the curve tracks the finger with zero lag.
@@ -97,21 +103,26 @@ fun AlphabetBar(
         if (letter != currentLetter) {
             currentLetter = letter
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            onLetterChanged(letter)
+            currentOnLetterChanged(letter)
         }
     }
 
     fun release() {
-        onDragActive(false)
+        currentOnDragActive(false)
         currentLetter = null
-        onLetterChanged(null)
+        currentOnLetterChanged(null)
         scope.launch { engage.animateTo(0f, ENGAGE_OUT_SPEC) }
     }
 
     Box(modifier = modifier.fillMaxHeight().width(44.dp)) {
         Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.End) {
-            // Star bookend at the top, as in the reference video/screenshot.
-            Text(text = "★", fontSize = 11.sp, modifier = Modifier.padding(bottom = 2.dp))
+            // Star bookend at the top, as in the reference video/screenshot. Decorative, so hidden
+            // from TalkBack (which would otherwise announce "black star").
+            Text(
+                text = "★",
+                fontSize = 11.sp,
+                modifier = Modifier.padding(bottom = 2.dp).clearAndSetSemantics {},
+            )
 
             Box(
                 modifier = Modifier
@@ -121,7 +132,7 @@ fun AlphabetBar(
                     .pointerInput(letters) {
                         detectDragGestures(
                             onDragStart = { offset ->
-                                onDragActive(true)
+                                currentOnDragActive(true)
                                 scope.launch { engage.animateTo(1f, ENGAGE_IN_SPEC) }
                                 updateFocus(offset.y)
                             },
@@ -160,11 +171,13 @@ fun AlphabetBar(
                 }
 
                 // Letter bubble: enlarged current letter, floating just left of the finger.
+                // requiredSize, not size: the bar is only 44dp wide, and size() would be clamped to
+                // that width, turning the circle into a 44x56dp pill.
                 val bubbleLetter = currentLetter
                 if (bubbleLetter != null) {
                     Box(
                         modifier = Modifier
-                            .size(56.dp)
+                            .requiredSize(56.dp)
                             .graphicsLayer { alpha = engage.value }
                             .offset {
                                 val shiftX = (maxShiftPx * engage.value + bubbleOffsetPx).roundToInt()
@@ -183,8 +196,12 @@ fun AlphabetBar(
                 }
             }
 
-            // Dot bookend at the bottom.
-            Text(text = "•", fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+            // Dot bookend at the bottom (decorative too).
+            Text(
+                text = "•",
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 2.dp).clearAndSetSemantics {},
+            )
         }
     }
 }
