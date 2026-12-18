@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Alphabet Launcher</string>
+    <string name="app_not_available">This app is no longer available</string>
 </resources>

@@ -72,5 +72,5 @@ class LetterUtilsTest {
         assertEquals(listOf("Zoom"), grouped.getValue('Z').map { it.label })
     }
 
-    private fun fakeApp(label: String) = AppInfo(label = label, packageName = "pkg.$label", icon = null)
+    private fun fakeApp(label: String) = AppInfo(label = label, packageName = "pkg.$label", activityName = "pkg.$label.Main", icon = null)
 }

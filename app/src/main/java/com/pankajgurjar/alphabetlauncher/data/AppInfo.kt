@@ -3,8 +3,12 @@ package com.pankajgurjar.alphabetlauncher.data
 import android.graphics.drawable.Drawable
 
 /**
- * Immutable snapshot of one launchable app, resolved once from PackageManager
+ * Immutable snapshot of one launchable activity, resolved once from PackageManager
  * and cached (see [InstalledAppsRepository]).
+ *
+ * An entry is one launcher *activity*, not one package: a package may expose several
+ * (for example a "Phone" and a "Contacts" entry), and each must be launchable on its own,
+ * so the app is started by its exact component ([packageName] + [activityName]).
  *
  * [icon] is nullable rather than forcing a fallback drawable here: it keeps this
  * class a plain, side-effect-free data holder, and it means a JVM unit test can
@@ -13,8 +17,12 @@ import android.graphics.drawable.Drawable
 data class AppInfo(
     val label: String,
     val packageName: String,
+    val activityName: String,
     val icon: Drawable?,
 ) {
+    /** Unique per launcher entry (flattened component name); used as the list item key. */
+    val key: String get() = "$packageName/$activityName"
+
     val firstLetter: Char
         get() = label.trim().firstOrNull()?.uppercaseChar() ?: '#'
 }

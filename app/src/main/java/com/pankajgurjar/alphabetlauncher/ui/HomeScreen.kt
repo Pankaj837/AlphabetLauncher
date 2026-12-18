@@ -58,7 +58,7 @@ fun HomeScreen(
         )
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            items(favourites, key = { it.packageName }) { app ->
+            items(favourites, key = { it.key }) { app ->
                 AppRow(app = app, onClick = { onAppClick(app) })
             }
         }

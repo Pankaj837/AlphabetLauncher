@@ -1,5 +1,10 @@
 package com.pankajgurjar.alphabetlauncher.ui
 
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.pankajgurjar.alphabetlauncher.R
 import com.pankajgurjar.alphabetlauncher.data.AppInfo
 
 @Composable
@@ -25,11 +31,7 @@ fun LauncherScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
     var isDragging by remember { mutableStateOf(false) }
     var selectedLetter by remember { mutableStateOf<Char?>(null) }
 
-    fun launchApp(app: AppInfo) {
-        context.packageManager.getLaunchIntentForPackage(app.packageName)?.let { intent ->
-            context.startActivity(intent)
-        }
-    }
+    fun launchApp(app: AppInfo) = startApp(context, app)
 
     Box(modifier = modifier.fillMaxSize()) {
         if (isLoading) {
@@ -57,5 +59,25 @@ fun LauncherScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
                 modifier =  Modifier.align(Alignment.CenterEnd),
             )
         }
+    }
+}
+
+/**
+ * Starts the exact launcher activity the row represents (not `getLaunchIntentForPackage`, which
+ * only knows a package's first launcher activity), the same way a system launcher does.
+ * The list is a cached snapshot, so the app may have been uninstalled or disabled since:
+ * show a message instead of crashing.
+ */
+private fun startApp(context: Context, app: AppInfo) {
+    val intent = Intent(Intent.ACTION_MAIN)
+        .addCategory(Intent.CATEGORY_LAUNCHER)
+        .setComponent(ComponentName(app.packageName, app.activityName))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.app_not_available, Toast.LENGTH_SHORT).show()
+    } catch (e: SecurityException) {
+        Toast.makeText(context, R.string.app_not_available, Toast.LENGTH_SHORT).show()
     }
 }

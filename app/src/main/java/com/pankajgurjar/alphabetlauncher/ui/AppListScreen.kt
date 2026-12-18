@@ -49,7 +49,7 @@ fun AppListScreen(
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                items(apps, key = { it.packageName }) { app ->
+                items(apps, key = { it.key }) { app ->
                     AppRow(app = app, onClick = { onAppClick(app) })
                 }
             }

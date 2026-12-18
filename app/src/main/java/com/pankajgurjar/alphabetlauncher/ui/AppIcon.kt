@@ -40,7 +40,7 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
 
     val density = LocalDensity.current
     val sizePx = with(density) { sizeDp.dp.roundToPx() }
-    val bitmap = remember(app.packageName, sizePx) {
+    val bitmap = remember(icon, sizePx) {
         icon.toBitmap(width = sizePx, height = sizePx).asImageBitmap()
     }
     Image(
