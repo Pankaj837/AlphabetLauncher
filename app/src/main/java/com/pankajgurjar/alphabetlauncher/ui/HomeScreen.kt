@@ -1,5 +1,6 @@
 package com.pankajgurjar.alphabetlauncher.ui
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,12 +22,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.pankajgurjar.alphabetlauncher.data.AppInfo
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 /** Resting-state screen: live clock + date, then a handful of favourite apps. */
 @Composable
@@ -35,6 +38,7 @@ fun HomeScreen(
     onAppClick: (AppInfo) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     var now by remember { mutableStateOf(Date()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -42,8 +46,19 @@ fun HomeScreen(
             delay(1_000L)
         }
     }
-    val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
-    val dateFormat = remember { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()) }
+    // Read on every tick, so a change to any of them shows up within a second. A SimpleDateFormat
+    // captures the default time zone when it is created, so it must be rebuilt when the zone
+    // changes (Android resets the process default zone when the user's zone changes).
+    val locale = Locale.getDefault()
+    val timeZoneId = TimeZone.getDefault().id
+    val is24Hour = DateFormat.is24HourFormat(context)
+    val timeFormat = remember(locale, timeZoneId, is24Hour) {
+        SimpleDateFormat(if (is24Hour) "HH:mm" else "h:mm", locale)
+    }
+    val dateFormat = remember(locale, timeZoneId) {
+        // Locale-appropriate order, e.g. "Monday, 7 September" or "Monday, September 7".
+        SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
+    }
 
     Column(
         modifier = modifier
