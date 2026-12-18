@@ -44,7 +44,7 @@ fun LauncherScreen(viewModel: LauncherViewModel, modifier: Modifier = Modifier) 
                 if (showFiltered && letter != null) {
                     AppListScreen(
                         letter = letter,
-                        apps = viewModel.appsFor(letter),
+                        apps = appsByLetter[letter].orEmpty(),
                         onAppClick = ::launchApp,
                     )
                 } else {
