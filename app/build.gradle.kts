@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "com.pankajgurjar.alphabetlauncher"
     // Google Play requires targetSdk 36 (Android 16) for all updates from
-    // Aug 31, 2026 -- compileSdk is set to match.
+    // Aug 31, 2026. compileSdk is 37 because the latest Compose libraries need it.
     compileSdk = 37
 
     defaultConfig {
